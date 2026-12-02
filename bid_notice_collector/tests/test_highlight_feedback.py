@@ -5,6 +5,7 @@
 import unittest
 
 import highlight_feedback
+from highlighter import highlight_reasons
 
 
 class HighlightFeedbackTests(unittest.TestCase):
@@ -21,6 +22,15 @@ class HighlightFeedbackTests(unittest.TestCase):
         wrong = [(case["title"], case["expected"], reasons)
                  for case, reasons in highlight_feedback.failures()]
         self.assertEqual(wrong, [])
+
+
+class BidNumberTests(unittest.TestCase):
+    def test_bid_number_letters_are_not_keywords(self):
+        # 공고번호 '27-DB-004'의 'DB'는 데이터베이스가 아니므로 강조 근거가 되면 안 됩니다.
+        rules = {"관심 분야: 디지털": ["DB"], "과업 성격: 연구": ["연구"]}
+        self.assertEqual(highlight_reasons("세탁용역(27-DB-004)", rules=rules, issuer="해군"), [])
+        self.assertTrue(highlight_reasons("행정 DB 구축 방안 연구", rules=rules))
+        self.assertTrue(highlight_reasons("KF-21 운용 연구", keywords=["KF-21"]))
 
 
 if __name__ == "__main__":

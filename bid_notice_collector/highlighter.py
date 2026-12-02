@@ -23,6 +23,9 @@ def normalize(text):
 
 
 ASCII_ALNUM = re.compile(r"[a-z0-9]")
+# 공고명에 붙은 발주기관 관리번호(예: 27-DB-004, 26-AB-12)입니다. 가운데 영문이 'DB' 같은 키워드로 잡히지 않게 지웁니다.
+# '25-N-MRO'처럼 영문으로 끝나거나 'KF-21'처럼 숫자로 시작하지 않는 표현은 건드리지 않습니다.
+BID_NUMBER = re.compile(r"(?<![a-z0-9])\d{2,4}-[a-z]{1,4}-\d{1,5}(?![a-z0-9])")
 
 
 def term_pattern(normalized_term):
@@ -37,7 +40,7 @@ def term_pattern(normalized_term):
 def highlight_reasons(title, keywords=None, rules=None, issuer=None):
     """Apply a looser field/keyword rule for defense-related issuers."""
     # 띄어쓰기를 남긴 텍스트에서 비교해야 영문·숫자 키워드의 앞뒤 경계를 판단할 수 있습니다.
-    text = unicodedata.normalize("NFKC", str(title or "")).casefold()
+    text = BID_NUMBER.sub(" ", unicodedata.normalize("NFKC", str(title or "")).casefold())
     issuer_text = normalize(issuer)
     groups = [("지정 키워드", keywords or [])] + list((rules or {}).items())
     matched_groups = []
