@@ -22,6 +22,19 @@ from ui_helpers import format_price
 from collectors import nara_opening
 
 SOURCE_NAMES = {'nara': '나라장터', 'd2b': '국방전자조달'}
+# Windows에서 C 키의 가상 키 코드입니다.
+VK_C = 67
+
+
+def bind_copy_key(widget, handler):
+    """Ctrl+C를 Caps Lock·한글 입력 상태와 관계없이 처리합니다."""
+    # <Control-c>는 Caps Lock이 켜지면 keysym이 'C'가 되고 한글 모드에서는 다른 값이 되어 동작하지 않습니다.
+    def on_key(event):
+        if event.keycode == VK_C or event.keysym in ('c', 'C'):
+            return handler(event)
+        return None
+    widget.bind('<Control-KeyPress>', on_key)
+
 
 class App(tk.Tk):
     def __init__(self):
@@ -286,7 +299,7 @@ class App(tk.Tk):
             table.heading(col, text=col)
             table.column(col, width=column_widths.get(col, 150), stretch=False)
         table.bind('<Button-1>', self._handle_detail_click)
-        table.bind('<Control-c>', self._copy_selected_cell)
+        bind_copy_key(table, self._copy_selected_cell)
         table.bind('<<TreeviewSelect>>', lambda _event, key=source: self._show_detail(key))
         table.tag_configure('even', background='#f7f9fc')
         table.tag_configure('odd', background='white')
@@ -671,7 +684,7 @@ class OpeningWindow(tk.Toplevel):
         frame.rowconfigure(0, weight=1)
         frame.columnconfigure(0, weight=1)
         self.table.bind('<Button-1>', self._handle_click)
-        self.table.bind('<Control-c>', self._copy_cell)
+        bind_copy_key(self.table, self._copy_cell)
         self.start.bind('<Return>', lambda _event: self.start_search())
         self.end.bind('<Return>', lambda _event: self.start_search())
         self.after(150, self._poll)
